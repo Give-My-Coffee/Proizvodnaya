@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Производная функции</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0b2b26 0%, #1a3a3a 100%);
+            color: #e6e6e6;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(25, 35, 30, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        header {
+            background: linear-gradient(to right, #1e4a4a, #0b2b26);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.05)"/></svg>');
+            background-size: cover;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            position: relative;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(45deg, #5ce0c4, #2c8c6e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+        }
+        
+        .timer-container {
+            padding: 15px 30px;
+            background: rgba(28, 70, 60, 0.9);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .timer {
+            font-size: 1.6rem;
+            font-weight: bold;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 10px 20px;
+            border-radius: 10px;
+            min-width: 130px;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .timer.warning {
+            color: #ffcc00;
+            border-color: #ffcc00;
+            animation: pulse 1s infinite;
+        }
+        
+        .timer.danger {
+            color: #ff6666;
+            border-color: #ff6666;
+            animation: pulse 0.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .progress-container {
+            padding: 20px 30px;
+            background: rgba(35, 55, 50, 0.7);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2c8c6e, #5ce0c4);
+            width: 0%;
+            transition: width 0.7s ease;
+            border-radius: 6px;
+        }
+        
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #bcd9d2;
+        }
+        
+        .question-container {
+            padding: 40px;
+            min-height: 400px;
+        }
+        
+        .question-number {
+            color: #5ce0c4;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+        
+        .question-text {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            color: #f0f0f0;
+            line-height: 1.6;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #5ce0c4;
+        }
+        
+        .answers-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .answers-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .answer-option {
+            padding: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(40, 50, 45, 0.7);
+            display: flex;
+            align-items: center;
+        }
+        
+        .answer-option:hover {
+            border-color: #5ce0c4;
+            background: rgba(92, 224, 196, 0.1);
+            transform: translateY(-3px);
+        }
+        
+        .answer-option.selected {
+            border-color: #2ecc71;
+            background: rgba(46, 204, 113, 0.15);
+            transform: translateY(-3px);
+        }
+        
+        .answer-checkbox {
+            margin-right: 15px;
+            width: 22px;
+            height: 22px;
+            accent-color: #2ecc71;
+            cursor: pointer;
+        }
+        
+        .answer-text {
+            flex-grow: 1;
+            font-size: 1.15rem;
+            color: #e6e6e6;
+            cursor: pointer;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: flex-end;
+            padding: 25px 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(30, 45, 40, 0.8);
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn-next {
+            background: linear-gradient(45deg, #2c8c6e, #5ce0c4);
+            color: white;
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+        }
+        
+        .btn-next:hover:not(:disabled) {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(46, 204, 113, 0.4);
+        }
+        
+        .btn-next:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+        
+        .results-container {
+            padding: 40px;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .results-title {
+            font-size: 2.5rem;
+            color: #5ce0c4;
+            margin-bottom: 30px;
+        }
+        
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: conic-gradient(#2ecc71 0% 0%, #34495e 0% 100%);
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            border: 5px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .score-inner {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: #1a2e2a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .score-value {
+            font-size: 3.5rem;
+            color: #2ecc71;
+        }
+        
+        .score-total {
+            font-size: 1.3rem;
+            color: #bcd9d2;
+        }
+        
+        .comment-container {
+            margin: 30px auto;
+            max-width: 700px;
+            background: rgba(40, 60, 55, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            border-left: 5px solid #5ce0c4;
+        }
+        
+        .comment {
+            font-size: 1.4rem;
+            font-style: italic;
+            color: #f0f0f0;
+        }
+        
+        .time-info {
+            font-size: 1.2rem;
+            color: #bcd9d2;
+            margin-top: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+        
+        .start-container {
+            padding: 50px 40px;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        .btn-start {
+            background: linear-gradient(45deg, #1e6b5e, #5ce0c4);
+            color: white;
+            padding: 18px 45px;
+            font-size: 1.4rem;
+            margin-top: 30px;
+        }
+        
+        .btn-start:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(92, 224, 196, 0.4);
+        }
+        
+        .rules {
+            text-align: left;
+            max-width: 800px;
+            margin: 40px auto;
+            background: rgba(40, 60, 55, 0.7);
+            padding: 30px;
+            border-radius: 15px;
+        }
+        
+        .rules h3 {
+            margin-bottom: 20px;
+            color: #5ce0c4;
+            text-align: center;
+        }
+        
+        .rules ul {
+            padding-left: 25px;
+        }
+        
+        .rules li {
+            margin-bottom: 15px;
+        }
+        
+        .highlight {
+            background: linear-gradient(45deg, #5ce0c4, #2c8c6e);
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-weight: bold;
+            color: #0b2b26;
+        }
+        
+        .time-up-message {
+            background: linear-gradient(45deg, #e67e22, #e74c3c);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 30px auto;
+            max-width: 700px;
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+        
+        .btn-restart {
+            background: linear-gradient(45deg, #e67e22, #f1c40f);
+            color: white;
+            margin-top: 30px;
+        }
+        
+        .btn-restart:hover {
+            transform: translateY(-5px);
+        }
+        
+        .mistakes-container {
+            margin: 40px auto;
+            max-width: 850px;
+            text-align: left;
+        }
+        
+        .mistakes-title {
+            font-size: 1.8rem;
+            color: #5ce0c4;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        .mistake-item {
+            background: rgba(40, 60, 55, 0.7);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 5px solid #e74c3c;
+        }
+        
+        .mistake-question {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+        
+        .mistake-answers {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 15px 0;
+        }
+        
+        .answer-item {
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .answer-item.correct {
+            background: rgba(46, 204, 113, 0.2);
+            border: 2px solid #2ecc71;
+        }
+        
+        .answer-item.incorrect {
+            background: rgba(231, 76, 60, 0.2);
+            border: 2px solid #e74c3c;
+        }
+        
+        .answer-marker {
+            display: inline-block;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            margin-right: 12px;
+            text-align: center;
+            line-height: 25px;
+        }
+        
+        .correct-marker {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .incorrect-marker {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .mistake-explanation {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255, 193, 7, 0.1);
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .no-mistakes {
+            text-align: center;
+            padding: 40px;
+            background: rgba(46, 204, 113, 0.15);
+            border-radius: 15px;
+            border: 2px solid #2ecc71;
+            font-size: 1.3rem;
+        }
+        
+        .icon {
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>📈 Производная функции</h1>
+        <div class="subtitle">Правила дифференцирования • Геометрический смысл • Исследование функций</div>
+    </header>
+    
+    <div id="timerContainer" class="timer-container" style="display: none;">
+        <div><i class="fas fa-hourglass-half icon"></i>Осталось времени:</div>
+        <div class="timer" id="timer">15:01</div>
+    </div>
+    
+    <div class="progress-container">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-text"><span id="currentQuestion">0</span> из <span id="totalQuestions">20</span> вопросов</div>
+    </div>
+    
+    <div id="startContainer" class="start-container">
+        <h2><i class="fas fa-chart-line icon"></i>Проверь знание производных</h2>
+        <div class="rules">
+            <h3><i class="fas fa-list-alt icon"></i>Правила тестирования</h3>
+            <ul>
+                <li>Тест состоит из <span class="highlight">20 случайных вопросов</span> по теме «Производная»</li>
+                <li>На выполнение даётся <span class="highlight">20 минут</span></li>
+                <li>Некоторые вопросы содержат <span class="highlight">несколько правильных ответов</span></li>
+                <li>Варианты ответов <span class="highlight">перемешиваются случайным образом</span></li>
+                <li>Каждый верный ответ — <span class="highlight">1 балл</span></li>
+                <li>После завершения — подробный разбор ошибок</li>
+            </ul>
+            <div style="text-align: center; font-weight: bold; color: #5ce0c4; margin: 20px 0; padding: 15px; background: rgba(92,224,196,0.1); border-radius: 10px;">
+                ⏱ Таймер запускается сразу после начала!
+            </div>
+        </div>
+        <button class="btn btn-start" id="startBtn"><i class="fas fa-play-circle"></i>Начать тест</button>
+    </div>
+    
+    <div id="questionContainer" class="question-container" style="display: none;">
+        <div class="question-number"><i class="fas fa-calculator"></i> <span id="questionNumber">Вопрос 1 из 20</span></div>
+        <div class="question-text" id="questionText"></div>
+        <div class="answers-container" id="answersContainer"></div>
+        <div class="controls"><button class="btn btn-next" id="nextBtn" disabled><i class="fas fa-arrow-right"></i>Следующий вопрос</button></div>
+    </div>
+    
+    <div id="resultsContainer" class="results-container">
+        <div class="results-header"><i class="fas fa-trophy results-icon"></i><h2 class="results-title">Результаты теста</h2><i class="fas fa-award results-icon"></i></div>
+        <div class="score-circle" id="scoreCircle"><div class="score-inner"><div class="score-value" id="scoreValue">0</div><div class="score-total">из 20</div></div></div>
+        <div class="comment-container" id="commentContainer"></div>
+        <div class="time-info" id="timeInfo"></div>
+        <div id="mistakesContainer" class="mistakes-container"></div>
+        <button class="btn btn-restart" id="restartResultsBtn"><i class="fas fa-redo"></i>Пройти ещё раз</button>
+    </div>
+    
+    <div id="timeUpContainer" class="results-container" style="display: none;">
+        <div class="time-up-message"><i class="fas fa-hourglass-end"></i> Время вышло! Тест завершён автоматически.</div>
+        <div class="score-circle" id="timeUpScoreCircle"><div class="score-inner"><div class="score-value" id="timeUpScoreValue">0</div><div class="score-total">из 20</div></div></div>
+        <div class="comment-container" id="timeUpCommentContainer"></div>
+        <div id="timeUpMistakesContainer" class="mistakes-container"></div>
+        <button class="btn btn-restart" id="timeUpRestartBtn"><i class="fas fa-redo"></i>Пройти ещё раз</button>
+    </div>
+</div>
+
+<script>
+    // ------------------- БАНК ВОПРОСОВ ПО ТЕМЕ "ПРОИЗВОДНАЯ" (40 вопросов) ------------------
+    const questionBank = [
+
+
+// Базовые производные (таблица)
+        { question: "Чему равна производная функции f(x) = x²?", answers: ["2x", "x", "2", "x²"], correct: [0], explanation: "По правилу степени: (xⁿ)' = n·xⁿ⁻¹, значит (x²)' = 2x." },
+        { question: "Какая производная у линейной функции f(x) = kx + b?", answers: ["k", "kx", "0", "b"], correct: [0], explanation: "Производная kx + b равна k (производная от kx = k, от b = 0)." },
+        { question: "Производная функции f(x) = 1/x равна:", answers: ["-1/x²", "1/x²", "ln x", "-ln x"], correct: [0], explanation: "(1/x)' = (x⁻¹)' = -1·x⁻² = -1/x²." },
+        { question: "Какие из утверждений о производной константы верны?", answers: ["C' = 0", "производная числа всегда 0", "если f(x)=5, то f'(x)=0", "константа может иметь производную 1"], correct: [0,1,2], explanation: "Производная постоянной функции равна нулю: (C)' = 0." },
+        // Правила дифференцирования
+        { question: "Формула производной суммы (U+V)':", answers: ["U' + V'", "U'·V + U·V'", "(U'V - UV')/V²", "U'·V'"], correct: [0], explanation: "Производная суммы равна сумме производных: (U+V)' = U' + V'." },
+        { question: "Выберите верные правила дифференцирования:", answers: ["(UV)' = U'V + UV'", "(U/V)' = (U'V - UV')/V²", "(xⁿ)' = n·xⁿ⁻¹ (n∈ℤ)", "(U+V)' = U'·V'"], correct: [0,1,2], explanation: "Три основных правила: произведение, частное, степень. Для суммы верно: U'+V'." },
+        // Геометрический смысл
+        { question: "Геометрический смысл производной в точке x₀:", answers: ["Угловой коэффициент касательной к графику", "Значение функции в точке", "Тангенс угла наклона касательной", "Скорость изменения функции"], correct: [0,2,3], explanation: "f'(x₀) = tg α = k_касательной, также характеризует скорость изменения." },
+        { question: "Если производная функции положительна на интервале, то функция на этом интервале:", answers: ["Возрастает", "Убывает", "Постоянна", "Имеет экстремум"], correct: [0], explanation: "f'(x) > 0 ⇒ функция возрастает (связь знака производной и монотонности)." },
+        { question: "Если f'(x) < 0 на интервале, то функция:", answers: ["Убывает", "Возрастает", "Имеет перегиб", "Не изменяется"], correct: [0], explanation: "Отрицательная производная означает убывание функции." },
+        // Применение производной (критические точки, экстремумы)
+        { question: "Точка x₀ называется точкой максимума, если:", answers: ["При переходе через x₀ производная меняет знак с + на -", "f'(x₀)=0 и f''(x₀)<0", "f'(x₀)=0, а слева и справа функция возрастает", "f(x₀) – наибольшее значение в окрестности"], correct: [0,1,3], explanation: "Достаточные условия максимума: смена знака производной с плюса на минус или f'(x₀)=0, f''(x₀)<0." },
+        { question: "Алгоритм нахождения наибольшего значения функции на отрезке [a;b] включает:", answers: ["Найти критические точки", "Вычислить значения в критических точках и на концах отрезка", "Сравнить значения и выбрать max", "Найти асимптоты"], correct: [0,1,2], explanation: "Для наибольшего/наименьшего значения на отрезке проверяем критические точки и границы." },
+        { question: "Если f'(x) = 0 в точке и при переходе знак производной меняется с '-' на '+', то это:", answers: ["Точка минимума", "Точка максимума", "Точка перегиба", "Не экстремум"], correct: [0], explanation: "Смена знака с минуса на плюс → минимум функции." },
+        // Простые вопросы вместо тригонометрии и логарифмов
+        { question: "Чему равна производная функции f(x) = 5 (постоянное число)?", answers: ["0", "5", "1", "5x"], correct: [0], explanation: "Производная любого числа всегда равна нулю." },
+        { question: "Функция f(x) = 7x. Её производная:", answers: ["7", "7x", "0", "x"], correct: [0], explanation: "У линейной функции (kx) производная равна k." },
+        { question: "Какие из утверждений о производной верны?", answers: ["производная x² равна 2x", "производная x³ равна 3x²", "производная от 4 (числа) равна 0", "производная от 9x равна 9"], correct: [0,1,2,3], explanation: "Это самые основные правила, которые нужно запомнить." },
+        // Связь производной и монотонности
+        { question: "Если на интервале производная всюду равна нулю, то функция:", answers: ["Постоянна", "Возрастает", "Убывает", "Имеет разрыв"], correct: [0], explanation: "Нулевая производная на интервале ⇒ функция const." },
+        // Задачи на наибольшее/наименьшее
+        { question: "Для нахождения наименьшего значения функции на отрезке нужно:", answers: ["Найти производную и критические точки", "Вычислить значения в критических точках и на концах", "Выбрать минимальное из них", "Взять производную и приравнять к нулю"], correct: [0,1,2], explanation: "Стандартный план: производная → критические точки → значения → min." },
+        { question: "Производная функции f(x) = 3x² - 2x + 5 равна:", answers: ["6x - 2", "6x + 2", "3x - 2", "6x"], correct: [0], explanation: "По правилам: 3·2x - 2 = 6x - 2." },
+        { question: "Касательная к графику функции в точке параллельна оси OX, если:", answers: ["f'(x₀) = 0", "f(x₀) = 0", "f'(x₀) = 1", "функция чётная"], correct: [0], explanation: "Угловой коэффициент касательной = f'(x₀). Параллельна OX если k=0 ⇒ f'(x₀)=0." },
+        { question: "Функция f(x) = x + x. Её производная:", answers: ["2", "2x", "1", "x"], correct: [0], explanation: "x + x = 2x, производная от 2x равна 2." },
+        { question: "Производная произведения UV в точке:", answers: ["U'V + UV'", "U'V'", "(U'V - UV')/V²", "U' + V'"], correct: [0], explanation: "Правило Лейбница: (UV)' = U'V + UV'." },
+        { question: "Выберите верные утверждения о производной:", answers: ["Если функция возрастает, то производная ≥0", "Если производная положительна, функция возрастает", "В точке экстремума производная = 0", "Производная всегда существует"], correct: [0,1,2], explanation: "Условия монотонности и необходимое условие экстремума." },
+        { question: "Если производная функции положительная (f' > 0) на интервале, то функция:", answers: ["Возрастает", "Убывает", "Постоянна", "Не меняется"], correct: [0], explanation: "Положительная производная → функция идёт вверх." },
+        { question: "Если в точке производная равна нулю и функция меняет знак с '+' на '-', то это:", answers: ["Точка максимума", "Точка минимума", "Перегиб", "Обычная точка"], correct: [0], explanation: "Сначала функция росла (+), потом остановилась (0), потом падает (–) → это горка, максимум." },
+        { question: "Наибольшее значение функции y = -x² на отрезке [-1;2] равно:", answers: ["0", "-1", "-4", "2"], correct: [0], explanation: "Вершина параболы в x=0 ⇒ y(0)=0, на концах -1 и -4 → максимум 0." },
+        { question: "Производная функции f(x) = 3x² равна:", answers: ["6x", "3x", "6x²", "3"], correct: [0], explanation: "По правилу: (3x²)' = 3·2x = 6x." },
+        { question: "Если f(x) = x³ - 3x, то её критические точки:", answers: ["x = ±1", "x = 0", "x = ±√3", "x = 3"], correct: [0], explanation: "f'(x)=3x²-3=0 ⇒ x²=1 ⇒ x=±1." },
+        { question: "Функция y = x² убывает на интервале:", answers: ["(-∞;0]", "(-∞;∞)", "(0;∞)", "Нигде"], correct: [0], explanation: "y' = 2x < 0 при x<0 ⇒ убывает на (-∞;0]." },
+        { question: "Производная f(x) = 5 равна:", answers: ["0", "5", "1", "не существует"], correct: [0], explanation: "Производная постоянной 0." },
+        { question: "Значение производной функции f(x) = x³ в точке x=2 равно:", answers: ["12", "8", "6", "4"], correct: [0], explanation: "f'(x)=3x² ⇒ f'(2)=3·4=12." },
+        { question: "Какая из функций имеет производную f'(x) = 2x + 3?", answers: ["x² + 3x + C", "2x+3", "x²+3", "x²+3x+5"], correct: [0,3], explanation: "Первообразная: (x²+3x)' = 2x+3, плюс любая константа." },
+        { question: "Если касательная к графику в точке x₀ имеет угол наклона 45°, то f'(x₀) = ?", answers: ["1", "0", "-1", "не определена"], correct: [0], explanation: "tg 45° = 1 ⇒ f'(x₀)=1." },
+        { question: "У функции f(x) = x² + 3x производная равна:", answers: ["2x + 3", "2x", "3x", "x + 3"], correct: [0], explanation: "Производная суммы: (x²)' = 2x, (3x)' = 3, вместе 2x + 3." },
+        { question: "Функция f(x) = 4x - 2. Её производная:", answers: ["4", "4x", "-2", "0"], correct: [0], explanation: "У линейной функции (kx + b) производная = k." },
+        { question: "Найди точку минимума функции y = x² + 2x.", answers: ["x = -1", "x = 0", "x = 1", "x = -2"], correct: [0], explanation: "Это парабола ветвями вверх. Вершина в точке x = -b/(2a) = -2/(2·1) = -1. Там и будет минимум." },
+        { question: "Если f'(x) меняет знак с '+' на '-' в точке x₀, то x₀ — это:", answers: ["Точка максимума", "Точка минимума", "Точка перегиба", "Стационарная точка"], correct: [0], explanation: "Правило: плюс→минус ⇒ локальный максимум." },
+        { question: "Что показывает производная в точке?", answers: ["Коэффициент касательной", "Тангенс наклона касательной", "Скорость изменения функции", "Значение функции"], correct: [0,1,2], explanation: "Производная — это крутизна графика и как быстро он меняется." },
+        { question: "Функция f(x) = -x² (парабола ветвями вниз). Её производная:", answers: ["-2x", "2x", "-x", "x"], correct: [0], explanation: "(x²)' = 2x, но здесь -x², поэтому минус остаётся: -2x." },
+        { question: "Функция y = x² - 4x. Точка минимума (самая низкая точка) находится в:", answers: ["x = 2", "x = 0", "x = 4", "x = -2"], correct: [0], explanation: "y' = 2x - 4 = 0 → x = 2. Парабола ветвями вверх, значит минимум." }
+    ];
+
+
+    function shuffleArray(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+    function prepareQuestions() {
+        let shuffled = shuffleArray([...questionBank]).slice(0, 20);
+        return shuffled.map(q => {
+            const copy = JSON.parse(JSON.stringify(q));
+            const indices = Array.from({length: copy.answers.length}, (_,i)=>i);
+            shuffleArray(indices);
+            const shuffledAnswers = indices.map(i => copy.answers[i]);
+            const mapping = indices;
+            const newCorrect = copy.correct.map(c => mapping.indexOf(c)).sort((a,b)=>a-b);
+            copy.originalCorrect = [...copy.correct];
+            copy.originalAnswers = [...copy.answers];
+            copy.answerMapping = mapping;
+            copy.answers = shuffledAnswers;
+            copy.correct = newCorrect;
+            return copy;
+        });
+    }
+
+    let currentQuestionIndex = 0, score = 0, userAnswers = [], shuffledQuestions = [];
+    let timeLeft = 15*60+1, timerInterval = null, testStartTime = null, testEndTime = null;
+    const startContainer = document.getElementById('startContainer'), questionContainer = document.getElementById('questionContainer');
+    const resultsContainer = document.getElementById('resultsContainer'), timeUpContainer = document.getElementById('timeUpContainer');
+    const timerContainer = document.getElementById('timerContainer'), startBtn = document.getElementById('startBtn'), nextBtn = document.getElementById('nextBtn');
+    const restartResultsBtn = document.getElementById('restartResultsBtn'), timeUpRestartBtn = document.getElementById('timeUpRestartBtn');
+    const questionText = document.getElementById('questionText'), questionNumberSpan = document.getElementById('questionNumber');
+    const answersContainerDiv = document.getElementById('answersContainer'), progressFill = document.getElementById('progressFill');
+    const currentQuestionSpan = document.getElementById('currentQuestion'), totalQuestionsSpan = document.getElementById('totalQuestions');
+    const scoreValueSpan = document.getElementById('scoreValue'), timeUpScoreValue = document.getElementById('timeUpScoreValue');
+    const scoreCircleDiv = document.getElementById('scoreCircle'), timeUpScoreCircle = document.getElementById('timeUpScoreCircle');
+    const commentDiv = document.getElementById('commentContainer'), timeUpComment = document.getElementById('timeUpCommentContainer');
+    const timeInfoSpan = document.getElementById('timeInfo'), timerSpan = document.getElementById('timer');
+    const mistakesContainerDiv = document.getElementById('mistakesContainer'), timeUpMistakesDiv = document.getElementById('timeUpMistakesContainer');
+
+    function formatTime(sec) { return `${Math.floor(sec/60)}:${(sec%60).toString().padStart(2,'0')}`; }
+    function updateTimer() {
+        timerSpan.textContent = formatTime(timeLeft);
+        if (timeLeft <= 60) timerSpan.classList.add('danger');
+        else if (timeLeft <= 180) timerSpan.classList.add('warning');
+        if (timeLeft <= 0) timeUp();
+        else timeLeft--;
+    }
+    function startTimer() { testStartTime = new Date(); timerInterval = setInterval(updateTimer, 1000); timerContainer.style.display = 'flex'; }
+    function stopTimer() { if(timerInterval) clearInterval(timerInterval); timerInterval=null; testEndTime=new Date(); }
+    function timeUp() {
+        stopTimer(); questionContainer.style.display = 'none'; timeUpContainer.style.display = 'block';
+        let s = 0; for(let i=0;i<currentQuestionIndex;i++) if(userAnswers[i] && JSON.stringify(userAnswers[i].sort())===JSON.stringify(shuffledQuestions[i].correct.sort())) s++;
+        timeUpScoreValue.textContent = s;
+        const perc = (s/shuffledQuestions.length)*100;
+        timeUpScoreCircle.style.background = `conic-gradient(#2ecc71 0% ${perc}%, #34495e ${perc}% 100%)`;
+        timeUpComment.innerHTML = `<div class="comment">⏰ Время истекло. Результат: ${s}/${shuffledQuestions.length}. Разбор ошибок ниже.</div>`;
+        showMistakesAnalysis(true);
+    }
+    function showQuestion() {
+        const q = shuffledQuestions[currentQuestionIndex];
+        questionText.textContent = q.question;
+        questionNumberSpan.textContent = `Вопрос ${currentQuestionIndex+1} из ${shuffledQuestions.length}`;
+        answersContainerDiv.innerHTML = '';
+        q.answers.forEach((ans, idx) => {
+            const div = document.createElement('div'); div.className = 'answer-option'; div.dataset.index = idx;
+            div.innerHTML = `<input type="checkbox" class="answer-checkbox" id="ans${idx}"><label class="answer-text" for="ans${idx}">${ans}</label>`;
+            div.addEventListener('click', (e) => { if(e.target.tagName!=='INPUT') { let cb = div.querySelector('.answer-checkbox'); cb.checked = !cb.checked; if(cb.checked) div.classList.add('selected'); else div.classList.remove('selected'); } nextBtn.disabled = document.querySelectorAll('.answer-checkbox:checked').length === 0; });
+            answersContainerDiv.appendChild(div);
+        });
+        nextBtn.disabled = true;
+        if(userAnswers[currentQuestionIndex]) { userAnswers[currentQuestionIndex].forEach(i => { let cb = document.getElementById(`ans${i}`); if(cb) { cb.checked=true; cb.parentElement.classList.add('selected'); } }); nextBtn.disabled=false; }
+    }
+    function updateProgress() { let pr = (currentQuestionIndex/shuffledQuestions.length)*100; progressFill.style.width=`${pr}%`; currentQuestionSpan.textContent=currentQuestionIndex; totalQuestionsSpan.textContent=shuffledQuestions.length; }
+    function checkAnswerAndContinue() {
+        let selected = [...document.querySelectorAll('.answer-checkbox:checked')].map(cb => parseInt(cb.id.replace('ans','')));
+        userAnswers[currentQuestionIndex] = selected;
+        if(JSON.stringify(selected.sort())===JSON.stringify(shuffledQuestions[currentQuestionIndex].correct.sort())) score++;
+        if(currentQuestionIndex === shuffledQuestions.length-1) showResults();
+        else { currentQuestionIndex++; showQuestion(); updateProgress(); }
+    }
+            // Получить саркастичный комментарий для результата
+        function getSarcasticComment(score, isTimeUp) {
+            const percentage = (score / 20) * 100;
+            
+            if (isTimeUp) {
+                const timeUpComments = [
+                    "Время вышло! Видимо, формулы требовали больше времени на обдумывание...",
+                    "Таймер сработал! Наверное, ты слишком глубоко погрузился в тригонометрию.",
+                    "Упс! Время истекло."
+                ];
+                return timeUpComments[Math.floor(Math.random() * timeUpComments.length)];
+            } else if (percentage >= 90) {
+                const comments = [
+                    "Ну что, один раз живем или головой подумаем?",
+                    "- Я считаю, ты не прав - Пересчитай.",
+                    "Мое отношение к окружающим зависит от того, с какой целью они меня окружили.",
+                    "Ты меня меня этим вопросом загнал в угол"
+                ];
+                return comments[Math.floor(Math.random() * comments.length)];
+            } else if (percentage >= 70) {
+                const comments = [
+                    "Будучи человеком увлеченным, но непоследовательным, он знал много бесполезных(иногда), но интересных вещей",
+                    "Из мудрых книг черпая знания, Трудом усердным постигая сущее, Я стены раздвигал сознания. А оказалось, что они несущие.",
+                    "И дело мастера боялось, и мастера дела избегал.",
+                    "Нас тупило утро",
+                    "Умные мысли преследовали его, но он был быстрее"
+                ];
+                return comments[Math.floor(Math.random() * comments.length)];
+            } else if (percentage >= 50) {
+                const comments = [
+                    "Утро к вечеру намудрило.",
+                    "Не принимай на свой счет ничего, кроме денег",
+                    "Символические парадигмы модернизации культурного пространства не соответсвует моему видению проблемы.",
+                    "Умственно усталый",
+                    "Я не туплю, я экономно расходую потенциал.",
+                    "Всё идет по плану, но это не тот план"
+                ];
+                return comments[Math.floor(Math.random() * comments.length)];
+            } else if (percentage >= 30) {
+                const comments = [
+                    "Ничего так не помогает найти компромисс, как наличие компромата.",
+                    "С чувством подлой радости совершаешь гадости(",
+                    "Думать раньше было уже поздно",
+                    "Я не хочу портить ответом ваш замечательный вопрос!",
+                    "Есть все же разум во вселенной, раз не выходит на контакт",
+                    "Я уже не спрашиваю, где справедливость. Я интересуюсь, где логика."
+                ];
+                return comments[Math.floor(Math.random() * comments.length)];
+            } else {
+                const comments = [
+                    "- Как на учебном фронте? - Я дезертир.",
+                    "Помолчу... Пока мысли не станут цензурными, этичными и политкорректными...",
+                    "Дела идут пока отлично, поскольку к ним не приступал",
+                    "Ты шкаф большой, но антресоль пустая.",
+                    "Доверься знающим, но втихаря загугли",
+                    "Конечно мир я не спасу, но может зло помрет от смеха",
+                    "Сдесь ошыбок стоька, катеца слиза, как песать так можна, о мои глоза."
+                ];
+                return comments[Math.floor(Math.random() * comments.length)];
+            }
+        }
+        
+        function showResults() {
+        stopTimer(); questionContainer.style.display='none'; resultsContainer.style.display='block'; timerContainer.style.display='none';
+        scoreValueSpan.textContent = score;
+        let perc = (score/shuffledQuestions.length)*100;
+        scoreCircleDiv.style.background = `conic-gradient(#2ecc71 0% ${perc}%, #34495e ${perc}% 100%)`;
+        commentDiv.innerHTML = `<div class="comment">${getSarcasticComment(score,false)}</div>`;
+        if(testStartTime && testEndTime) { let spent = Math.floor((testEndTime-testStartTime)/1000); timeInfoSpan.textContent = `⏱ Затрачено: ${Math.floor(spent/60)} мин ${spent%60} сек`; }
+        showMistakesAnalysis(false);
+    }
+    function showMistakesAnalysis(isTimeUp) {
+        let mistakes=[], container = isTimeUp ? timeUpMistakesDiv : mistakesContainerDiv;
+        for(let i=0;i<shuffledQuestions.length;i++) { let q=shuffledQuestions[i], ans=userAnswers[i]; if(ans && JSON.stringify(ans.sort())!==JSON.stringify(q.correct.sort())) { let origAnswers=[]; for(let j=0;j<q.originalAnswers.length;j++) { origAnswers.push({text:q.originalAnswers[j], isCorrect:q.originalCorrect.includes(j), isUserSelected:ans.includes(q.answerMapping.indexOf(j))}); } mistakes.push({question:q.question, answers:origAnswers, explanation:q.explanation, num:i+1}); } }
+        if(mistakes.length===0) container.innerHTML='<div class="no-mistakes"><i class="fas fa-star"></i> Превосходно! Ни одной ошибки!<br>Вы мастер производных!</div>';
+        else { let html=`<h3 class="mistakes-title">📌 Разбор ошибок (${mistakes.length} из ${shuffledQuestions.length})</h3>`; mistakes.forEach(m=>{ let ansHtml='<div class="mistake-answers">'; m.answers.forEach(a=>{ let cls='answer-item'; let mark=''; if(a.isCorrect && a.isUserSelected) cls+=' correct user-selected', mark='<span class="answer-marker correct-marker">✓</span>'; else if(a.isCorrect) cls+=' correct', mark='<span class="answer-marker correct-marker">✓</span>'; else if(a.isUserSelected) cls+=' incorrect user-selected', mark='<span class="answer-marker incorrect-marker">✗</span>'; ansHtml+=`<div class="${cls}">${mark}<span>${a.text}</span></div>`; }); ansHtml+='</div>'; html+=`<div class="mistake-item"><div class="mistake-question"><strong>Вопрос ${m.num}:</strong> ${m.question}</div>${ansHtml}<div class="mistake-explanation"><i class="fas fa-lightbulb"></i> ${m.explanation}</div></div>`; }); container.innerHTML=html; }
+    }
+    function initTest() {
+        currentQuestionIndex=0; score=0; userAnswers=[]; shuffledQuestions=prepareQuestions(); timeLeft=20*60;
+        timerSpan.textContent=formatTime(timeLeft); timerSpan.classList.remove('warning','danger');
+        showQuestion(); updateProgress();
+        startContainer.style.display='none'; questionContainer.style.display='block'; resultsContainer.style.display='none'; timeUpContainer.style.display='none';
+        startTimer();
+    }
+    startBtn.addEventListener('click',initTest);
+    nextBtn.addEventListener('click',()=>{ if(!nextBtn.disabled) checkAnswerAndContinue(); });
+    restartResultsBtn.addEventListener('click',initTest); timeUpRestartBtn.addEventListener('click',initTest);
+    window.addEventListener('DOMContentLoaded',()=>{ totalQuestionsSpan.textContent=20; });
+</script>
+</body>
+</html>
